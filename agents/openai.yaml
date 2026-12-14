@@ -1,0 +1,4 @@
+interface:
+  display_name: "Socratic Professor"
+  short_description: "Build a course and defend the work you make"
+  default_prompt: "Use $socratic-professor to design and teach me a course on a topic I choose."

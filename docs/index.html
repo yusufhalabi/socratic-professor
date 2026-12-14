@@ -1,0 +1,914 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Knowledge tree · Socratic Professor</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --paper: #f6f5ee;
+        --sheet: #fffef8;
+        --ink: #222b24;
+        --muted: #555f55;
+        --green: #355b40;
+        --tint: #e8edde;
+        --line: #c9cdbf;
+        --rule: #9ca58e;
+        --display:
+          "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+        --body: "Helvetica Neue", Arial, sans-serif;
+        --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+        --related: 0.55rem;
+        --group: 1.5rem;
+        --section: 2rem;
+        --inset: clamp(1rem, 4.6vw, 4.5rem);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font: 1rem/1.55 var(--body);
+        overflow-wrap: anywhere;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      ol,
+      ul,
+      dl,
+      dd,
+      blockquote {
+        margin: 0;
+      }
+      button,
+      a {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        background: none;
+        border: 0;
+        cursor: pointer;
+        text-align: left;
+      }
+      a {
+        color: var(--green);
+        text-underline-offset: 0.2em;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      summary:focus-visible,
+      [tabindex="-1"]:focus-visible {
+        outline: 2px solid var(--green);
+        outline-offset: 3px;
+      }
+      .shell {
+        max-width: 92rem;
+        margin: auto;
+        padding: 0 var(--inset) 5rem;
+      }
+      .mast,
+      .hero,
+      .metrics,
+      .index-head,
+      .detail-head,
+      .byline,
+      .node,
+      .unit-head {
+        display: flex;
+        align-items: center;
+      }
+      .mast {
+        min-height: 4.4rem;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--rule);
+        gap: 1rem;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        font: 600 1.05rem var(--display);
+      }
+      .sprig {
+        position: relative;
+        display: inline-block;
+        width: 1.35rem;
+        height: 1.55rem;
+        border-left: 2px solid var(--green);
+        transform: rotate(18deg);
+        margin-left: 0.4rem;
+      }
+      .sprig:before,
+      .sprig:after {
+        content: "";
+        position: absolute;
+        width: 0.65rem;
+        height: 0.34rem;
+        border-radius: 0 85% 0 85%;
+        background: var(--green);
+        left: -0.03rem;
+        top: 0.2rem;
+        transform: rotate(-48deg);
+      }
+      .sprig:after {
+        left: -0.67rem;
+        top: 0.7rem;
+        transform: rotate(18deg);
+      }
+      .meta,
+      .eyebrow,
+      dt,
+      .state,
+      .type {
+        font: 500 0.72rem/1.5 var(--mono);
+        color: var(--muted);
+      }
+      .eyebrow,
+      dt {
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+      }
+      .hero {
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: var(--group);
+        padding: clamp(2rem, 5.2vw, 5rem) 0 clamp(1.8rem, 3.5vw, 3.5rem);
+        border-bottom: 1px solid var(--rule);
+      }
+      h1 {
+        font: 400 clamp(3rem, 6.4vw, 6.25rem)/1.04 var(--display);
+        letter-spacing: -0.055em;
+      }
+      .metrics {
+        gap: clamp(1.1rem, 2.6vw, 2.7rem);
+        align-items: flex-start;
+      }
+      .metrics div {
+        display: flex;
+        flex-direction: column-reverse;
+        gap: 0.2rem;
+      }
+      .metrics dd {
+        font: 400 clamp(1.5rem, 2vw, 2rem)/1.1 var(--display);
+        font-variant-numeric: lining-nums tabular-nums;
+      }
+      .metrics dt {
+        font-size: 0.65rem;
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(16rem, 0.83fr) minmax(0, 1.3fr);
+        align-items: start;
+        gap: clamp(1.5rem, 4.6vw, 4.5rem);
+        padding-top: var(--section);
+      }
+      .index,
+      .detail,
+      .group,
+      .stack,
+      .record,
+      .source,
+      .unit-list,
+      .empty {
+        display: grid;
+      }
+      .index {
+        gap: var(--group);
+      }
+      .index-head,
+      .detail-head {
+        justify-content: space-between;
+        gap: var(--related);
+        flex-wrap: wrap;
+      }
+      .index-head {
+        min-height: 2rem;
+      }
+      .index-head h2 {
+        font: 500 0.77rem var(--mono);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .text-button,
+      .return {
+        font-size: 0.85rem;
+        text-decoration: underline;
+        text-underline-offset: 0.22em;
+        color: var(--green);
+        min-height: 2rem;
+        padding: 0;
+      }
+      ul.tree,
+      ul.tree ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      .tree > li {
+        padding: 0 0 var(--group);
+      }
+      .tree > li:last-child {
+        padding-bottom: 0;
+      }
+      .tree ul {
+        margin-left: 0.66rem !important;
+        padding-left: 1.4rem !important;
+      }
+      .tree li {
+        position: relative;
+      }
+      .tree ul > li:before,
+      .tree ul > li:after {
+        content: "";
+        position: absolute;
+        left: -1.4rem;
+        border-left: 1px solid var(--rule);
+        border-bottom: 1px solid var(--rule);
+        top: 0;
+        width: 1.25rem;
+        height: 1.25rem;
+        pointer-events: none;
+      }
+      .tree ul > li:not(:last-child):after {
+        top: 1.25rem;
+        bottom: 0;
+        height: auto;
+        width: 0;
+        border-bottom: 0;
+      }
+      .node {
+        width: 100%;
+        gap: 0.7rem;
+        min-height: 2.6rem;
+        line-height: 1.35;
+        padding: 0.45rem 0.6rem 0.45rem 0.18rem;
+        border-radius: 0.25rem;
+      }
+      .node > span:nth-child(2) {
+        flex: 1;
+        min-width: 0;
+      }
+      .node:hover {
+        background: #eeefe5;
+      }
+      .node[aria-current="true"] {
+        background: var(--tint);
+      }
+      .node[aria-current="true"] > span:nth-child(2) {
+        font-weight: 650;
+      }
+      .course {
+        font: 500 1.3rem/1.25 var(--display);
+        min-height: 2.8rem;
+      }
+      .mark {
+        width: 0.65rem;
+        height: 0.65rem;
+        flex: none;
+        display: inline-grid;
+        place-items: center;
+        border: 1.5px solid var(--green);
+        border-radius: 50%;
+      }
+      .course .mark {
+        transform: rotate(45deg);
+        border-radius: 0.08rem;
+        width: 0.78rem;
+        height: 0.78rem;
+        margin-left: 0.14rem;
+        margin-right: 0.12rem;
+        background: var(--green);
+      }
+      .completed .mark {
+        background: var(--green);
+        color: var(--sheet);
+        font: 700 0.51rem/1 var(--body);
+      }
+      .locked .mark {
+        border-style: dashed;
+        border-color: var(--muted);
+      }
+      .in-review .mark,
+      .revise .mark {
+        border-radius: 0;
+      }
+      .available .mark {
+        box-shadow: inset 0 0 0 2px var(--paper);
+        background: var(--green);
+      }
+      .work .mark {
+        border-radius: 0;
+        width: 0.55rem;
+        height: 0.7rem;
+      }
+      .work {
+        font-size: 0.88rem;
+        color: var(--green);
+      }
+      .state {
+        font-size: 0.66rem;
+      }
+      .detail {
+        gap: var(--group);
+        background: var(--sheet);
+        border: 1px solid var(--line);
+        border-top: 3px solid var(--green);
+        padding: clamp(1.15rem, 3.2vw, 3rem);
+        min-width: 0;
+        scroll-margin: 1rem;
+      }
+      .title-block {
+        display: grid;
+        gap: 0.5rem;
+      }
+      .detail h2,
+      .empty h2 {
+        font: 400 clamp(2.15rem, 3.8vw, 3.75rem)/1.08 var(--display);
+        letter-spacing: -0.045em;
+      }
+      .detail .question {
+        font: italic 1.23rem/1.45 var(--display);
+        color: var(--green);
+      }
+      .detail h3,
+      .empty h3 {
+        font: 600 1.15rem/1.35 var(--display);
+      }
+      .group {
+        gap: 0.75rem;
+        border-top: 1px solid var(--line);
+        padding-top: var(--group);
+      }
+      .stack,
+      .record,
+      .source {
+        gap: var(--related);
+      }
+      .group ol,
+      .group ul {
+        padding-left: 1.3rem;
+      }
+      .group li + li {
+        margin-top: 0.5rem;
+      }
+      .source + .source,
+      .record + .record {
+        border-top: 1px solid var(--line);
+        padding-top: 0.8rem;
+      }
+      .source {
+        gap: 0.16rem;
+      }
+      .source a,
+      .entry-link {
+        font-weight: 600;
+      }
+      .description,
+      .byline {
+        color: var(--muted);
+        font-size: 0.93rem;
+      }
+      .byline {
+        gap: 0.55rem;
+        flex-wrap: wrap;
+      }
+      .pill {
+        display: inline-flex;
+        gap: 0.4rem;
+        align-items: center;
+        font: 500 0.75rem var(--mono);
+        color: var(--green);
+      }
+      .pill:before {
+        content: "";
+        display: block;
+        width: 0.45rem;
+        height: 0.45rem;
+        border: 1px solid currentColor;
+        border-radius: 50%;
+      }
+      .entry-link {
+        color: var(--green);
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+        padding: 0.15rem 0;
+        min-height: 1.8rem;
+        justify-self: start;
+      }
+      .record small,
+      .source small {
+        font-size: 0.82rem;
+        color: var(--muted);
+      }
+      .writing {
+        white-space: pre-wrap;
+        font: 400 1.08rem/1.65 var(--display);
+        padding-left: 1rem;
+        border-left: 2px solid var(--rule);
+      }
+      .empty {
+        gap: var(--related);
+        max-width: 36rem;
+      }
+      .empty code {
+        font-size: 0.91rem;
+      }
+      details {
+        border-top: 1px solid var(--line);
+        padding-top: 1rem;
+      }
+      summary {
+        cursor: pointer;
+        color: var(--green);
+        font-weight: 550;
+        min-height: 2rem;
+      }
+      details[open] summary {
+        margin-bottom: 0.6rem;
+      }
+      .return {
+        display: none;
+      }
+      @media (max-width: 48rem) {
+        .hero {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 1.25rem;
+        }
+        .metrics {
+          gap: 1.8rem;
+        }
+        main {
+          grid-template-columns: 1fr;
+          gap: var(--section);
+        }
+        .return {
+          display: inline-block;
+          justify-self: start;
+        }
+        .detail h2 {
+          font-size: 2.6rem;
+        }
+        .mast {
+          min-height: 3.6rem;
+        }
+        .tree > li {
+          padding-bottom: 0.9rem;
+        }
+      }
+      @media (max-width: 24rem) {
+        .shell {
+          padding-inline: min(1rem, 4vw);
+        }
+        .detail {
+          padding-inline: min(1rem, 4vw);
+        }
+        .state {
+          font-size: 0.62rem;
+        }
+        .node {
+          gap: 0.45rem;
+        }
+        .tree ul {
+          padding-left: 1.1rem !important;
+        }
+        .tree ul > li:before,
+        .tree ul > li:after {
+          left: -1.1rem;
+          width: 0.95rem;
+        }
+        .metrics {
+          flex-wrap: wrap;
+        }
+        .mast {
+          flex-wrap: wrap;
+          padding: 0.6rem 0;
+        }
+        .detail h2 {
+          font-size: clamp(1.25rem, 1rem + 4.2vw, 2.1rem);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="mast">
+        <span class="brand"
+          ><i class="sprig" aria-hidden="true"></i>Socratic Professor</span
+        ><span class="meta" id="libraryName"></span>
+      </header>
+      <section class="hero" aria-labelledby="pageTitle">
+        <h1 id="pageTitle">Knowledge tree</h1>
+        <dl class="metrics" id="metrics"></dl>
+      </section>
+      <main>
+        <nav
+          id="index"
+          class="index"
+          aria-label="Course branches"
+          tabindex="-1"
+        >
+          <div class="index-head">
+            <h2>Course branches</h2>
+            <button class="text-button" id="portfolio">View portfolio</button>
+          </div>
+          <ul id="tree" class="tree"></ul>
+        </nav>
+        <article
+          class="detail"
+          id="detail"
+          tabindex="-1"
+          aria-labelledby="detailTitle"
+        ></article>
+      </main>
+    </div>
+    <script id="library" type="application/json">
+      {"courses": [{"id": "close-reading", "title": "The art of close reading", "goal": "How much can a reading of a short poem prove? Build an interpretation another reader can test, then defend it aloud.", "budget": "Three weeks · two hours per week", "units": [{"id": "line-break", "title": "The line break", "question": "What happens in the instant before a word is complete?", "outcome": "Explain how a line ending changes the order in which a reader understands an object.", "workload": "60 minutes", "requires": [], "concepts": ["Lineation", "Attention"], "readings": [{"id": "wheelbarrow", "author": "William Carlos Williams", "title": "The Red Wheelbarrow", "url": "https://poets.org/poem/red-wheelbarrow", "scope": "All four stanzas", "purpose": "Read once with the printed breaks and once as a sentence. Mark the moment the object comes into focus."}], "format": "Close reading", "assignment": "Write a note of about 100 words for a reader who has heard the poem once. Locate a break, propose another arrangement, and describe what the change costs.", "criteria": ["Locate one break accurately and describe its effect in sequence.", "Test that account against one specific alternative arrangement."]}, {"id": "two-images", "title": "Two kinds of image", "question": "How can two poems make you look at an ordinary thing in different ways?", "outcome": "Distinguish an image assembled over time from one built through juxtaposition.", "workload": "2 hours", "requires": ["line-break"], "concepts": ["Imagery", "Attention"], "readings": [{"id": "wheelbarrow", "author": "William Carlos Williams", "title": "The Red Wheelbarrow", "url": "https://poets.org/poem/red-wheelbarrow", "scope": "All four stanzas", "purpose": "Read once with the printed breaks and once as a sentence. Mark the moment the object comes into focus."}, {"id": "metro", "author": "Ezra Pound", "title": "In a Station of the Metro", "url": "https://poets.org/poem/station-metro", "scope": "Title and both lines", "purpose": "Track which details belong to the station and which the speaker brings to it."}], "format": "Comparative essay", "assignment": "Write 400–500 words for a reader who knows both poems. Follow one image in each, then argue how the difference changes the reader’s role. Test your claim by moving or removing one detail.", "criteria": ["Make a comparative claim that depends on both poems.", "Anchor each interpretation in a precise formal detail.", "Use an altered detail to test the limits of the claim."]}, {"id": "defend-reading", "title": "Defend a reading", "question": "Where would a careful reader disagree with you?", "outcome": "Sustain and qualify an interpretation in conversation with another critic.", "workload": "3 hours", "requires": ["two-images"], "concepts": ["Imagery", "Interpretation"], "readings": [{"id": "metro", "author": "Ezra Pound", "title": "In a Station of the Metro", "url": "https://poets.org/poem/station-metro", "scope": "Title and both lines", "purpose": "Track which details belong to the station and which the speaker brings to it."}, {"id": "doty", "author": "Mark Doty", "title": "On “In a Station of the Metro”", "url": "https://poets.org/text/station-metro", "scope": "From the opening remarks through the discussion of “apparition”", "purpose": "Find one inference you can test against Pound’s words."}], "format": "Recorded commentary", "assignment": "Record a four-minute seminar opener. Revisit the comparison from your essay, introduce Doty’s account of Pound, and defend one point of disagreement. Supply timecodes for both textual examples.", "criteria": ["Represent the critic’s claim accurately.", "Use a detail from each poem and explain how it bears on the disagreement.", "Answer a plausible objection in your own words."]}], "events": [{"id": "opening", "kind": "diagnostic", "at": "2026-12-14T10:54:21-08:00", "request_hash": "89208d6d537f7faa115ae935ab5aa55dbdd529357c6afd7ebb9e27cb3814c94b", "text": "Example diagnostic. Asked what changes when a poem is written as a paragraph. The learner predicted a faster pace and needed a way to locate the change in specific words."}, {"id": "read-williams", "kind": "reading", "at": "2026-12-14T10:54:21-08:00", "request_hash": "08a0c2ad500469ec1b9a33c0cb5338acd38457ad183726e2f07681856c2e427b", "unit": "line-break", "reading": "wheelbarrow", "text": "Learner reports reading all four stanzas aloud twice, including an unbroken version."}, {"id": "one-wheel", "kind": "submission", "at": "2026-12-14T10:54:21-08:00", "request_hash": "b4d7cb31cff24b080c4320b18671812fcc9dc68d1de006dcd5843b6e7b3db7ba", "unit": "line-break", "title": "Before the barrow", "text": "At the second stanza’s edge I have a wheel. It could be spinning, loose, or attached to something I cannot yet see. On the next line the rest of the noun arrives, and the wheel I pictured has to settle into a different object. Put the entire compound on the first line and I see a piece of equipment straight away. The original makes me assemble it. That little correction does more than slow my reading. It lets me feel how readily I take a part for the whole, even in a poem about looking closely."}, {"id": "one-wheel-review", "kind": "review", "at": "2026-12-14T10:54:21-08:00", "request_hash": "0ef0869cccbec9b15fff3d86505a72dbd3a1f13eb8298326f50bb29a59f161b5", "unit": "line-break", "submission": "one-wheel", "marks": [{"met": true, "evidence": "The note locates the split in the second stanza and describes the provisional image before the completed noun."}, {"met": true, "evidence": "Moving the whole compound onto one line supplies a controlled comparison."}], "defense": {"question": "Would an audio pause after the whole compound produce the same effect?", "answer": "I would have time to inspect the object, but I would already know which object it was. There would be no first guess to revise.", "met": true, "evidence": "The answer distinguishes extra time from delayed identification."}, "feedback": "Your alternative lineation isolates the effect of the break. Carry that habit of testing a claim into the comparison.", "passed": true}, {"id": "comparison-checkpoint", "kind": "checkpoint", "at": "2026-12-14T10:54:21-08:00", "request_hash": "4d5a12227505c874ec87443a5e1e5899aff2452be2f9df2db5f8521ca259f094", "unit": "two-images", "text": "For the next discussion, identify the moment in Pound when your eye leaves the station. Which word made that possible?"}], "states": {"line-break": "Completed", "two-images": "Available", "defend-reading": "Locked"}}, {"id": "image-notebook", "title": "The image notebook", "goal": "How can a writer make an ordinary scene legible through selection? Make a small sequence of original observations and account for the cuts.", "budget": "Two weeks · ninety minutes per week", "units": [{"id": "notice", "title": "A detail from life", "question": "Which detail could only have come from standing there?", "outcome": "Select sensory evidence that lets a stranger reconstruct a scene.", "workload": "70 minutes", "requires": [], "concepts": ["Attention", "Imagery"], "readings": [{"id": "wheelbarrow", "author": "William Carlos Williams", "title": "The Red Wheelbarrow", "url": "https://poets.org/poem/red-wheelbarrow", "scope": "All four stanzas", "purpose": "Read once with the printed breaks and once as a sentence. Mark the moment the object comes into focus."}], "format": "Field note", "assignment": "Spend ten minutes watching one place. Write a field note under 80 words for a reader who has never been there. Keep one movement and one material detail.", "criteria": ["Locate the scene through concrete sensory details.", "Make a change over time visible without naming the emotion."]}, {"id": "sequence", "title": "The edited sequence", "question": "What changes when an image has a neighbor?", "outcome": "Arrange a sequence of observed images and justify an editorial cut.", "workload": "110 minutes", "requires": ["notice"], "concepts": ["Imagery", "Revision"], "readings": [{"id": "metro", "author": "Ezra Pound", "title": "In a Station of the Metro", "url": "https://poets.org/poem/station-metro", "scope": "Title and both lines", "purpose": "Track which details belong to the station and which the speaker brings to it."}], "format": "Creative portfolio", "assignment": "Put three short field notes in sequence, including your first. Append a 150-word editorial note defending one cut and one transition for a workshop reader.", "criteria": ["Build each note around an observable detail.", "Make the relationship between adjacent images legible.", "Explain what a discarded detail would have done to the sequence."]}], "events": [{"id": "notebook-diagnostic", "kind": "diagnostic", "at": "2026-12-14T10:54:21-08:00", "request_hash": "9a3f5b6fcd3e01abace1409ac2534fc62ea0cbc4c79f2af9793a5b0d142a0fcc", "text": "Example diagnostic. The learner could name a scene’s mood but struggled to choose a detail that another observer could verify."}, {"id": "read-for-detail", "kind": "reading", "at": "2026-12-14T10:54:21-08:00", "request_hash": "ec21ba46a531caa4c60193b7ef157bd0f78096bdd1e511ccf335627cb86b1bac", "unit": "notice", "reading": "wheelbarrow", "text": "Learner reread the full poem, listing materials and colors before attempting the field note."}, {"id": "counter", "kind": "submission", "at": "2026-12-14T10:54:21-08:00", "request_hash": "cd7487f8a041ce26200b0fbb9afc0f50a695bb33e252ea68049daceb34167062", "unit": "notice", "title": "At the ticket window", "text": "The woman slides a coin under the scratched glass. It comes back on its rim and wobbles in a widening circle. A black crescent of grime catches on the pad of her thumb when she presses it flat."}, {"id": "counter-review", "kind": "review", "at": "2026-12-14T10:54:21-08:00", "request_hash": "b5192692d5164acaf2830143d4250ca0e2911f5fb307ea6a3420255f22c5e3be", "unit": "notice", "submission": "counter", "marks": [{"met": true, "evidence": "Scratched glass and the coin slot give the reader a physical point of view."}, {"met": true, "evidence": "The wobble and the thumb pressing down establish a sequence of observable actions."}], "defense": {"question": "Which detail would you keep if the note had to be a single sentence?", "answer": "I’d keep the coin coming back on its rim. Its direction tells you that two people are involved even when only one hand is visible.", "met": true, "evidence": "The answer ties the selected motion to an inference available to the reader."}, "feedback": "The returned coin makes the exchange visible. Try leaving that motion unanswered in one version of your next sequence.", "passed": true}], "states": {"notice": "Completed", "sequence": "Available"}}], "example": true}
+    </script>
+    <script>
+      "use strict";
+      const library = JSON.parse(
+        document.getElementById("library").textContent,
+      );
+      const courses = library.courses,
+        tree = document.getElementById("tree"),
+        detail = document.getElementById("detail");
+      const completed = courses.reduce(
+        (n, c) =>
+          n + Object.values(c.states).filter((s) => s === "Completed").length,
+        0,
+      );
+      const works = courses.flatMap((c) =>
+        c.events
+          .filter((e) => e.kind === "submission")
+          .map((e) => ({ c, u: c.units.find((u) => u.id === e.unit), e })),
+      );
+      const nodes = new Map();
+      function el(tag, cls, txt) {
+        const x = document.createElement(tag);
+        if (cls) x.className = cls;
+        if (txt != null) x.textContent = txt;
+        return x;
+      }
+      function key(c, u, e) {
+        return [c?.id, u?.id, e?.id].filter(Boolean).join("/");
+      }
+      function readingLink(title, url) {
+        if (!url) return el("strong", "", title);
+        const a = el("a", "", title);
+        a.href = url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        return a;
+      }
+      function jump(id) {
+        const x = document.getElementById(id);
+        x.focus({ preventScroll: true });
+        x.scrollIntoView({ block: "start" });
+      }
+      function addNode(parent, c, u, e) {
+        const li = el("li"),
+          button = el("button", "node"),
+          state = u ? c.states[u.id] : "";
+        const type = e
+          ? "work"
+          : u
+            ? state.toLowerCase().replace(" ", "-")
+            : "course";
+        button.classList.add(type);
+        const mark = el("span", "mark", type === "completed" ? "✓" : "");
+        mark.setAttribute("aria-hidden", "true");
+        button.append(mark, el("span", "", (e || u || c).title));
+        if (u && !e) button.append(el("span", "state", state));
+        if (!u)
+          button.append(
+            el(
+              "span",
+              "state",
+              String(c.units.length) +
+                (c.units.length === 1 ? " unit" : " units"),
+            ),
+          );
+        const id = key(c, u, e);
+        button.addEventListener("click", () => choose(id, true));
+        nodes.set(id, { c, u, e, button });
+        li.append(button);
+        parent.append(li);
+        return li;
+      }
+      function group(title, ...items) {
+        const s = el("section", "group");
+        s.append(el("h3", "", title), ...items);
+        detail.append(s);
+        return s;
+      }
+      function list(items) {
+        const ul = el("ul");
+        items.forEach((t) => ul.append(el("li", "", t)));
+        return ul;
+      }
+      function action(title, id) {
+        const b = el("button", "entry-link", title);
+        b.onclick = () => choose(id, true);
+        return b;
+      }
+      function titleBlock(kicker, title, sub, status) {
+        const head = el("div", "detail-head");
+        head.append(el("span", "eyebrow", kicker));
+        if (status) head.append(el("span", "pill", status));
+        const block = el("div", "title-block"),
+          h = el("h2", "", title);
+        h.id = "detailTitle";
+        block.append(h);
+        if (sub) block.append(el("p", "question", sub));
+        detail.append(head, block);
+      }
+      function notes(events) {
+        if (!events.length) return;
+        const d = el("details"),
+          body = el("div", "stack");
+        d.append(el("summary", "", "Study notes (" + events.length + ")"));
+        for (const e of events.slice().reverse()) {
+          const r = el("div", "record");
+          r.append(
+            el("small", "", e.kind + " · " + e.at.slice(0, 10)),
+            el("p", "", e.text),
+          );
+          body.append(r);
+        }
+        d.append(body);
+        detail.append(d);
+      }
+      const learningNotes = (e) =>
+        ["diagnostic", "note", "checkpoint", "reading"].includes(e.kind);
+      function showCourse(c) {
+        titleBlock(
+          "Course",
+          c.title,
+          null,
+          c.units.length
+            ? c.units.every((u) => c.states[u.id] === "Completed")
+              ? "Completed"
+              : "In progress"
+            : "Diagnostic",
+        );
+        detail.append(el("p", "", c.goal), el("p", "byline", c.budget));
+        if (c.units.length) {
+          const s = group("Syllabus");
+          for (const u of c.units) {
+            const r = el("div", "stack");
+            r.append(
+              action(u.title, key(c, u)),
+              el("p", "description", u.outcome + " · " + u.workload),
+            );
+            s.append(r);
+          }
+        } else
+          group(
+            "Placement",
+            el(
+              "p",
+              "",
+              "Continue the diagnostic in Codex to build the syllabus.",
+            ),
+          );
+        notes(c.events.filter(learningNotes));
+      }
+      function showUnit(c, u) {
+        titleBlock(c.title, u.title, u.question, c.states[u.id]);
+        detail.append(el("p", "byline", u.format + " · " + u.workload));
+        if (c.states[u.id] === "Locked") {
+          const pending = u.requires
+            .filter((x) => c.states[x] !== "Completed")
+            .map((x) => c.units.find((p) => p.id === x).title);
+          detail.append(
+            el(
+              "p",
+              "description",
+              "Complete " +
+                pending.join(", ") +
+                " to submit work for this unit.",
+            ),
+          );
+        }
+        group("What you’ll make", el("p", "", u.assignment));
+        const reading = group("Reading");
+        for (const r of u.readings) {
+          const row = el("div", "source");
+          row.append(
+            readingLink(r.title, r.url),
+            el("small", "", r.author + " · " + r.scope),
+            el("p", "description", r.purpose),
+          );
+          reading.append(row);
+        }
+        group(
+          "What you’ll demonstrate",
+          el("p", "", u.outcome),
+          list(u.criteria),
+        );
+        const submitted = works.filter((w) => w.c === c && w.u === u);
+        if (submitted.length)
+          group(
+            "Submitted work",
+            ...submitted.map((w) => action(w.e.title, key(c, u, w.e))),
+          );
+        const related = [];
+        for (const other of courses) {
+          if (other === c) continue;
+          for (const v of other.units) {
+            const shared = v.concepts.filter((x) =>
+              u.concepts.some((y) => y.toLowerCase() === x.toLowerCase()),
+            );
+            if (shared.length) {
+              const r = el("div", "stack");
+              r.append(
+                action(v.title, key(other, v)),
+                el(
+                  "span",
+                  "description",
+                  other.title + " · " + shared.join(", "),
+                ),
+              );
+              related.push(r);
+            }
+          }
+        }
+        if (related.length) group("Connections across courses", ...related);
+        notes(c.events.filter((e) => e.unit === u.id && learningNotes(e)));
+      }
+      function showWork(c, u, e) {
+        const reviews = c.events.filter(
+          (r) => r.kind === "review" && r.submission === e.id,
+        );
+        const last = reviews[reviews.length - 1];
+        titleBlock(
+          u.title,
+          e.title,
+          null,
+          last ? (last.passed ? "Accepted" : "Revise") : "Submitted",
+        );
+        detail.append(el("p", "byline", c.title + " · " + u.format));
+        if (e.text) detail.append(el("blockquote", "writing", e.text));
+        if (e.url) detail.append(readingLink("Open submission", e.url));
+        if (e.file) {
+          const path = e.file.split("/").map(encodeURIComponent).join("/");
+          detail.append(readingLink("Open " + e.file.split("/").pop(), path));
+        }
+        for (const review of [...reviews].reverse()) {
+          const s = group("Professor’s review", el("p", "", review.feedback));
+          review.marks.forEach((m, i) => {
+            const r = el("div", "record");
+            r.append(
+              el(
+                "strong",
+                "",
+                (m.met ? "Met · " : "Revise · ") + u.criteria[i],
+              ),
+              el("p", "description", m.evidence),
+            );
+            s.append(r);
+          });
+          if (review.defense) {
+            const d = review.defense,
+              r = el("div", "record");
+            r.append(
+              el("strong", "", "Defense · " + (d.met ? "Met" : "Revise")),
+              el("p", "", d.question),
+              el("blockquote", "writing", d.answer),
+              el("p", "description", d.evidence),
+            );
+            s.append(r);
+          }
+        }
+      }
+      function showPortfolio() {
+        titleBlock("Library", "Portfolio");
+        if (!works.length) {
+          detail.append(
+            el(
+              "p",
+              "",
+              "Your first submission will appear here after you share it with the professor.",
+            ),
+          );
+          return;
+        }
+        for (const c of courses) {
+          const items = works.filter((w) => w.c === c);
+          if (items.length) {
+            const s = group(c.title);
+            for (const w of items) {
+              const r = el("div", "stack");
+              r.append(
+                action(w.e.title, key(c, w.u, w.e)),
+                el("small", "description", w.u.title + " · " + w.u.format),
+              );
+              s.append(r);
+            }
+          }
+        }
+      }
+      function choose(id, move) {
+        if (id !== "@portfolio" && !nodes.has(id))
+          id = Array.from(nodes.keys())[0] || "@empty";
+        for (const [k, n] of nodes) {
+          if (k === id) n.button.setAttribute("aria-current", "true");
+          else n.button.removeAttribute("aria-current");
+        }
+        const port = document.getElementById("portfolio");
+        if (id === "@portfolio") port.setAttribute("aria-current", "page");
+        else port.removeAttribute("aria-current");
+        detail.replaceChildren();
+        if (id === "@empty") {
+          titleBlock("Personal library", "Start a course");
+          detail.append(
+            el("p", "", "Tell the professor what you want to learn in Codex."),
+            el(
+              "code",
+              "writing",
+              "Use $socratic-professor to build me a course on …",
+            ),
+          );
+        } else if (id === "@portfolio") showPortfolio();
+        else {
+          const { c, u, e } = nodes.get(id);
+          if (e) showWork(c, u, e);
+          else if (u) showUnit(c, u);
+          else showCourse(c);
+        }
+        const back = el("button", "return", "Back to branches");
+        back.onclick = () => jump("index");
+        detail.append(back);
+        if (move) {
+          try {
+            history.replaceState(null, "", "#" + id);
+          } catch {}
+          jump("detail");
+        }
+      }
+      document.getElementById("libraryName").textContent = library.example
+        ? "Example library"
+        : "Personal library";
+      const total = courses.reduce((n, c) => n + c.units.length, 0);
+      for (const [label, val] of [
+        ["Courses", courses.length],
+        ["Units passed", completed + " / " + total],
+        ["Works", works.length],
+      ]) {
+        const d = el("div");
+        d.append(el("dt", "", label), el("dd", "", val));
+        document.getElementById("metrics").append(d);
+      }
+      for (const c of courses) {
+        const courseNode = addNode(tree, c);
+        if (c.units.length) {
+          const levels = el("ul");
+          courseNode.append(levels);
+          for (const u of c.units) {
+            const unitNode = addNode(levels, c, u);
+            const outputs = works.filter((w) => w.c === c && w.u === u);
+            if (outputs.length) {
+              const leaves = el("ul");
+              unitNode.append(leaves);
+              outputs.forEach((w) => addNode(leaves, c, u, w.e));
+            }
+          }
+        }
+      }
+      if (!courses.length) {
+        document
+          .getElementById("index")
+          .append(
+            el(
+              "p",
+              "description",
+              "Courses appear here when you begin studying.",
+            ),
+          );
+      }
+      document.getElementById("portfolio").onclick = () =>
+        choose("@portfolio", true);
+      const first = courses.find((c) =>
+        c.units.some((u) =>
+          ["Available", "In review", "Revise"].includes(c.states[u.id]),
+        ),
+      );
+      const active =
+        first &&
+        first.units.find((u) =>
+          ["Available", "In review", "Revise"].includes(first.states[u.id]),
+        );
+      choose(
+        location.hash.slice(1) || (active ? key(first, active) : ""),
+        false,
+      );
+    </script>
+  </body>
+</html>
